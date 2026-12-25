@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Customer help chatbot</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:15px/1.5 Inter,"Segoe UI",Arial,sans-serif;color:#1c2430;background:#e6e9ee}
+button,input,textarea{font:inherit}button{border:1px solid #9fb0c4;background:#fff;color:#1d3a5f;border-radius:8px;padding:7px 12px;cursor:pointer}
+button:hover{background:#eef3f9}button.main{background:#1d3a5f;color:#fff;border-color:#1d3a5f}button.main:hover{background:#16304f}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #6ea0dc;outline-offset:1px}
+h1,h2,h3,p{margin:0}
+.bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:14px 20px;background:#fff;border-bottom:1px solid #d3d9e1}
+.bar h1{font-size:18px}.bar p{color:#566070;font-size:14px}.bar .grow{flex:1;min-width:240px}
+.seg{display:flex}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:8px 0 0 8px;margin:0}.seg button:last-child{border-radius:0 8px 8px 0}
+.seg button[aria-pressed=true]{background:#dce7f4;font-weight:600}
+.stage{display:grid;gap:20px;padding:20px;max-width:1720px;margin:0 auto}.stage.both{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.win{background:#fff;border:1px solid #cbd2db;border-radius:10px;overflow:hidden;height:660px;display:flex;flex-direction:column;position:relative}
+.cap{padding:7px 14px;font-size:13px;color:#566070;background:#f4f5f7;border-bottom:1px solid #dde1e7}
+/* customer website */
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;padding:14px 22px;border-bottom:1px solid #e4e8ed}.logo{font-weight:700;font-size:18px;color:#0b6b57;margin-right:8px}
+.nav span:not(.logo){color:#566070}.nav span.on{color:#1c2430;font-weight:600}.nav .who{margin-left:auto}
+.page{padding:22px;overflow:auto;flex:1}.page h2{font-size:22px;margin-bottom:2px}.page>p{color:#566070;margin-bottom:16px}
+table{width:100%;border-collapse:collapse}th{text-align:left;font-weight:600;color:#566070;font-size:13px}th,td{padding:10px 8px;border-bottom:1px solid #e4e8ed}td:nth-child(4),th:nth-child(4){text-align:right}
+tr.bad td{background:#fdf1ee}
+#open{position:absolute;right:20px;bottom:20px;border-radius:24px;padding:11px 20px;background:#0b6b57;border-color:#0b6b57;color:#fff;font-weight:600}#open:hover{background:#085244}
+#chat{position:absolute;right:16px;bottom:16px;width:min(390px,calc(100% - 32px));height:min(560px,calc(100% - 60px));background:#fff;border:1px solid #c3cbd5;border-radius:12px;box-shadow:0 10px 30px rgba(20,35,60,.22);display:flex;flex-direction:column;overflow:hidden}
+.head{background:#0b6b57;color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center}.head b{display:block}.head small{font-size:13px}
+.head button{background:none;border-color:#7db8aa;color:#fff;padding:4px 10px}.head button:hover{background:#085244}
+.log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.m{max-width:88%;padding:9px 13px;border-radius:12px;background:#eef1f5;overflow-wrap:anywhere;align-self:flex-start}.m small{display:block;color:#566070;font-size:12.5px}.m b{display:block}
+#log .customer{align-self:flex-end;background:#d5ece6}.m.agent{background:#dce7f4}.m.event{align-self:center;background:none;color:#566070;font-size:13px;text-align:center;padding:2px 8px}
+#thread .agent{align-self:flex-end}
+.opts{display:flex;flex-wrap:wrap;gap:7px}.opts button{font-size:14px;text-align:left;padding:6px 11px}
+form{display:flex;gap:8px;padding:10px;border-top:1px solid #dde1e7}form input{flex:1;min-width:0;padding:8px 11px;border:1px solid #9fb0c4;border-radius:8px}
+#f .main{background:#0b6b57;border-color:#0b6b57}
+/* support desk */
+.desk{display:grid;grid-template-columns:210px minmax(0,1fr);flex:1;min-height:0}
+.queue{border-right:1px solid #dde1e7;overflow-y:auto;background:#fafbfc}.queue h2{font-size:15px;padding:12px 14px}
+.queue button{display:block;width:100%;text-align:left;border:0;border-top:1px solid #e4e8ed;border-radius:0;background:none;padding:10px 14px;color:inherit}.queue button[aria-pressed=true]{background:#dce7f4}
+.queue small{display:block;color:#566070}.queue p,.empty{color:#566070;padding:12px 14px}
+.case{display:flex;flex-direction:column;min-height:0}.info{padding:14px;border-bottom:1px solid #dde1e7}.info .top{display:flex;justify-content:space-between;gap:10px;align-items:start;margin-bottom:8px}.info h2{font-size:17px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 14px;margin:0}dt{color:#566070}dd{margin:0;overflow-wrap:anywhere}
+.why{max-width:1720px;margin:0 auto;padding:0 20px 28px}.why div{background:#fff;border:1px solid #cbd2db;border-radius:10px;padding:14px 18px}.why h2{font-size:16px;margin-bottom:4px}
+@media(max-width:1080px){.stage.both{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.stage{padding:12px}.why{padding:0 12px 20px}.desk{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.queue{border-right:0;border-bottom:1px solid #dde1e7;max-height:130px}.nav .who{margin-left:0}.page{padding:16px}th,td{padding:8px 4px;font-size:14px}}
+</style></head><body>
+<div class="bar"><div class="grow"><h1>Customer help chatbot</h1><p>Rebuilt demo. The company, customers, bills and tickets are made up. Nothing you type leaves this page.</p></div>
+<div class="seg" id="views" role="group" aria-label="View"><button type="button" data-v="site">Customer website</button><button type="button" data-v="desk">Support agent</button><button type="button" data-v="both">Both</button></div>
+<button type="button" id="play" class="main">Play example</button><button type="button" id="reset">Start again</button></div>
+<div class="stage" id="stage">
+<section class="win" id="site" aria-label="Customer website"><div class="cap">What the customer sees</div>
+<div class="nav"><span class="logo">Meterline</span><span>Home</span><span class="on">Bills</span><span>Accounts</span><span>API</span><span class="who">Meera Shah, Lotus Retail</span></div>
+<div class="page"><h2>Bills</h2><p>Lakeside Power, account 4471209</p>
+<table><thead><tr><th>Month</th><th>Statement date</th><th>Status</th><th>Total charges</th></tr></thead><tbody>
+<tr><td>July 2026</td><td>6 Aug 2026</td><td>Ready</td><td>$1,284.10</td></tr><tr class="bad" id="june"><td>June 2026</td><td id="jd">None</td><td id="js">Not received</td><td id="jt">None</td></tr>
+<tr><td>May 2026</td><td>5 Jun 2026</td><td>Ready</td><td>$1,102.75</td></tr><tr><td>April 2026</td><td>6 May 2026</td><td>Ready</td><td>$987.40</td></tr><tr><td>March 2026</td><td>7 Apr 2026</td><td>Ready</td><td>$1,015.20</td></tr></tbody></table></div>
+<button type="button" id="open">Help</button>
+<div id="chat" role="dialog" aria-label="Help chat" hidden><div class="head"><span><b id="with"></b><small id="withs"></small></span><button type="button" id="close">Close</button></div>
+<div class="log" id="log" aria-live="polite"></div><form id="f"><input id="in" aria-label="Your message" placeholder="Type your message" autocomplete="off" maxlength="500"><button class="main">Send</button></form></div></section>
+<section class="win" id="desk" aria-label="Support agent screen"><div class="cap">What the support agent sees</div>
+<div class="desk"><div class="queue"><h2>Tickets</h2><div id="queue"></div></div><div class="case" id="case"></div></div></section></div>
+<div class="why"><div><h2>How the bot decided</h2><p id="why"></p></div></div>
+<script src="knowledge.js"></script><script src="bot.js"></script>
+<script>
+const $ = id => document.getElementById(id), AGENT = "Arjun", CUSTOMER = "Meera Shah, Lotus Retail";
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+const STARTERS = ["How do I add a new user?", "What does total charges mean?", "The June invoice is missing for account 4471209"];
+let s, view = "both", timer = [];
+
+function fresh() {
+  s = { talk: [], options: null, tickets: [], open: null, draft: null, ask: null, last: "", why: "Send a message in the Help chat to see this.", chat: false };
+  post("bot", "Hi, how can I help? You can ask how something works, or tell me about a problem with an account.");
+  choose(STARTERS.map(q => [q, () => route(q)]));
+}
+
+/* ---------- conversation ---------- */
+function post(from, text, more = {}) { s.talk.push({ from, text, on: live()?.no, ...more }); s.options = null; }
+function choose(list) { s.options = list; }
+const live = () => s.tickets.find(t => t.joined && !t.solved);
+
+function customerSays(text) { post("customer", text); if (live()) return; route(text); }
+function route(text) {
+  if (s.ask) return detail(text);
+  const d = decide(text), label = { answer: "Answered from an article", ticket: "Created a ticket", suggest: "Asked the customer to choose", unknown: "Did not guess, and offered a ticket" }[d.action];
+  s.why = `${label}. ${d.reason}.` + (d.article ? ` Article: ${d.article.title}.` : "") + (d.cover !== undefined ? ` Word match: ${Math.round(d.cover * 100)}%.` : "");
+  if (d.action === "ticket") return begin(PERSON.test(text) && s.last ? s.last : text, d.reason);
+  s.last = text;
+  if (d.action === "answer") return answer(d.article);
+  if (d.action === "suggest") {
+    post("bot", "Which of these is closest?");
+    return choose([...d.options.map(a => [a.title, () => answer(a)]), ["None of these", () => begin(text, "No article was the right one")]]);
+  }
+  post("bot", "I don't have an article on that, and I don't want to guess. Shall I create a ticket?");
+  choose([["Create a ticket", () => begin(text, d.reason)], ["No, thanks", () => post("bot", "No problem. Ask me anything else.")]]);
+}
+function answer(a) {
+  post("bot", a.answer, { title: a.title, source: `Source: ${a.id}, ${a.topic}` });
+  choose([["This helped", () => post("bot", "Good to hear. Ask me anything else.")], ["I still need help", () => begin(s.last, "The answer did not help the customer")]]);
+}
+function begin(text, reason) { s.draft = { ...draftTicket(text), reason, skip: [] }; next(); }
+function next() {
+  const need = missing(s.draft).find(k => !s.draft.skip.includes(k)); s.ask = need || null;
+  if (!need) return create();
+  post("bot", need === "account" ? "I'll create a ticket for this. What is the account number?" : "Which month is this about?"); skip(need);
+}
+function skip(k) { choose([["I don't know", () => { s.draft.skip.push(k); next(); }]]); }
+function detail(text) {
+  const k = s.ask, hit = text.match(k === "account" ? ID : MONTH);
+  if (hit) { s.draft[k] = hit[0]; return next(); }
+  post("bot", k === "account" ? "I need a number with at least 5 digits, such as 4471209." : "Please give a month, such as June."); skip(k);
+}
+function create() {
+  const t = { ...s.draft, no: "T-" + (1001 + s.tickets.length), joined: false, solved: false };
+  s.draft = s.ask = null; s.last = "";
+  post("bot", `Ticket ${t.no} is created. A support agent will reply here and by email.`);
+  t.from = s.tickets.length ? s.tickets[0].upto : 0; t.upto = s.talk.length;
+  s.tickets.unshift(t); s.open = t.no;
+}
+function agentSays(t, text) {
+  s.tickets.forEach(x => { if (x !== t && x.joined && !x.solved) x.joined = false; });
+  if (!t.joined) { t.joined = true; post("event", `${AGENT} from support joined the chat`); }
+  post("agent", text);
+}
+function solve(t) {
+  t.solved = true;
+  post("event", `Ticket ${t.no} is solved. The help bot is back.`);
+}
+// The part of the chat that belongs to a ticket: up to its creation, then the talk with the agent.
+const threadOf = t => s.talk.filter((m, i) => m.on ? m.on === t.no : i >= t.from && i < t.upto);
+
+/* ---------- drawing ---------- */
+const NAMES = { bot: "Help bot", customer: "Meera", agent: AGENT + ", support" };
+function bubble(m) {
+  const b = el("div", "m " + m.from); if (m.from !== "event") b.append(el("small", "", NAMES[m.from]));
+  if (m.title) b.append(el("b", "", m.title)); b.append(m.text); if (m.source) b.append(el("small", "", m.source)); return b;
+}
+function draw() {
+  $("stage").className = "stage " + view; $("site").hidden = view === "desk"; $("desk").hidden = view === "site";
+  document.querySelectorAll("#views button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === view));
+  $("chat").hidden = !s.chat; $("open").hidden = s.chat; $("why").textContent = s.why;
+  const on = live(); $("with").textContent = on ? AGENT : "Help bot"; $("withs").textContent = on ? "Support agent" : "Answers general questions at once";
+  $("log").replaceChildren(...s.talk.map(bubble));
+  if (s.options) { const o = el("div", "opts"); s.options.forEach(([label, run]) => { const b = el("button", "", label); b.type = "button"; b.onclick = () => { stop(); post("customer", label); run(); draw(); $("in").focus(); }; o.append(b); }); $("log").append(o); }
+  $("log").scrollTop = $("log").scrollHeight;
+  $("queue").replaceChildren(...(s.tickets.length ? s.tickets.map(t => { const b = el("button", "", `${t.no}, ${t.category}`); b.type = "button"; b.setAttribute("aria-pressed", t.no === s.open); b.append(el("small", "", (t.solved ? "Solved" : t.joined ? "In progress" : "New") + (t.account ? `, account ${t.account}` : ""))); b.onclick = () => { s.open = t.no; draw(); }; return b; }) : [el("p", "", "No tickets yet.")]));
+  drawCase();
+}
+function drawCase() {
+  const t = s.tickets.find(x => x.no === s.open), typed = $("reply")?.dataset.no === s.open ? $("reply").value : "";
+  if (!t) return $("case").replaceChildren(el("p", "empty", "A ticket appears here when the bot passes a problem to support. General questions never reach this screen."));
+  const info = el("div", "info"), top = el("div", "top"), done = el("button", "", "Mark as solved"); done.type = "button"; done.onclick = () => { stop(); solve(t); draw(); };
+  top.append(el("h2", "", `${t.category}, ${t.no}`)); top.append(t.solved ? el("span", "", "Solved") : done);
+  const dl = el("dl"); [["Customer", CUSTOMER], ["Account", t.account || "Not given"], ["Month", t.month || (NEEDS_MONTH.includes(t.category) ? "Not given" : "")], ["Why it is here", t.reason]].forEach(([k, v]) => v && dl.append(el("dt", "", k), el("dd", "", v)));
+  info.append(top, dl);
+  const th = el("div", "log"); th.id = "thread"; th.append(...threadOf(t).map(bubble));
+  const f = el("form"), i = el("input"), b = el("button", "main", "Reply"); i.id = "reply"; i.dataset.no = t.no; i.setAttribute("aria-label", "Reply to the customer"); i.placeholder = "Reply to the customer"; i.autocomplete = "off"; i.maxLength = 500; i.value = typed;
+  f.append(i, b); f.onsubmit = e => { e.preventDefault(); const v = i.value.trim(); if (!v) return; stop(); i.value = ""; agentSays(t, v); draw(); $("reply")?.focus(); };
+  $("case").replaceChildren(info, th, ...(t.solved ? [] : [f])); th.scrollTop = th.scrollHeight;
+}
+
+/* ---------- example ---------- */
+function june(ready) { $("june").className = ready ? "" : "bad"; $("jd").textContent = ready ? "7 Jul 2026" : "None"; $("js").textContent = ready ? "Ready" : "Not received"; $("jt").textContent = ready ? "$1,190.35" : "None"; }
+function stop() { timer.forEach(clearTimeout); timer = []; $("play").textContent = "Play example"; }
+function play() {
+  if (timer.length) return stop();
+  fresh(); june(false); const small = innerWidth <= 1080, go = v => { view = small ? v : "both"; };
+  go("site"); draw(); $("play").textContent = "Stop";
+  const steps = [
+    [900, () => { s.chat = true; }],
+    [1500, () => customerSays("What does total charges mean?")],
+    [4500, () => { const o = s.options[0]; post("customer", o[0]); o[1](); }],
+    [2500, () => customerSays("The June invoice is missing for account 4471209")],
+    [4000, () => go("desk")],
+    [2500, () => agentSays(s.tickets[0], "Hi Meera, I can see the ticket. Lakeside Power published the June bill late. I am loading it now.")],
+    [3500, () => { go("site"); customerSays("Thank you. Will it show on my Bills page?"); }],
+    [3500, () => { go("desk"); agentSays(s.tickets[0], "Yes, it is there now. The total charges are $1,190.35."); june(true); }],
+    [3500, () => { go("site"); customerSays("I can see it. Thanks, Arjun."); }],
+    [2500, () => solve(s.tickets[0])]
+  ];
+  let at = 0; steps.forEach(([wait, run], n) => { at += wait; timer.push(setTimeout(() => { run(); if (n === steps.length - 1) stop(); draw(); }, at)); });
+}
+
+$("open").onclick = () => { s.chat = true; draw(); $("in").focus(); };
+$("close").onclick = () => { s.chat = false; draw(); $("open").focus(); };
+$("f").onsubmit = e => { e.preventDefault(); const v = $("in").value.trim(); if (!v) return; stop(); $("in").value = ""; customerSays(v); draw(); };
+$("views").onclick = e => { const v = e.target.dataset.v; if (v) { view = v; draw(); } };
+$("play").onclick = play;
+$("reset").onclick = () => { stop(); fresh(); june(false); draw(); };
+if (innerWidth <= 1080) view = "site";
+fresh(); draw();
+</script></body></html>
